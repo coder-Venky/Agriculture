@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Order Placed! - AgriMart{% endblock %}
+{% block content %}
+<div class="py-5 text-center" style="min-height:80vh;display:flex;align-items:center;">
+<div class="container">
+  <div style="width:100px;height:100px;background:#d4edda;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2.5rem;">✅</div>
+  <h2 class="fw-800 text-success" style="font-family:var(--font-display);">Order Placed Successfully!</h2>
+  <p class="text-muted mb-4">Thank you for your order. We'll notify you when it's on its way!</p>
+  <div class="form-card d-inline-block px-5 py-4 text-start" style="min-width:300px;">
+    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Order Number:</span><span class="fw-700">{{ order.order_number }}</span></div>
+    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Total Amount:</span><span class="fw-700 text-success">₹{{ order.total }}</span></div>
+    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Payment:</span><span class="fw-700">{{ order.get_payment_method_display }}</span></div>
+    <div class="d-flex justify-content-between"><span class="text-muted">Status:</span><span class="status-badge status-pending">Pending</span></div>
+  </div>
+  <div class="d-flex gap-3 justify-content-center mt-4 flex-wrap">
+    <a href="{% url 'orders:order_detail' order.order_number %}" class="btn-primary-custom"><i class="bi bi-receipt me-2"></i>View Order</a>
+    <a href="{% url 'customer:orders' %}" class="btn btn-outline-success">My Orders</a>
+    <a href="{% url 'products:list' %}" class="btn btn-outline-secondary">Continue Shopping</a>
+  </div>
+</div>
+</div>
+{% endblock %}

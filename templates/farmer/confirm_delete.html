@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Confirm Delete - AgriMart{% endblock %}
+{% block content %}
+<div class="py-5 text-center" style="min-height:60vh;display:flex;align-items:center;">
+<div class="container">
+  <div class="form-card d-inline-block px-5 py-4">
+    <div style="font-size:4rem;">⚠️</div>
+    <h4 class="fw-800 mt-3">Delete Product?</h4>
+    <p class="text-muted">Are you sure you want to delete <strong>"{{ product.name }}"</strong>? This action cannot be undone.</p>
+    <div class="d-flex gap-3 justify-content-center mt-4">
+      <form method="post">{% csrf_token %}
+        <button type="submit" class="btn btn-danger px-4"><i class="bi bi-trash3 me-2"></i>Yes, Delete</button>
+      </form>
+      <a href="{% url 'farmer:products' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

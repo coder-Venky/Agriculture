@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} - AgriMart{% endblock %}
+{% block content %}
+<div class="breadcrumb-section"><div class="container"><nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'products:home' %}">Home</a></li>
+  <li class="breadcrumb-item"><a href="{% url 'products:list' %}">Products</a></li>
+  <li class="breadcrumb-item"><a href="{% url 'products:list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a></li>
+  <li class="breadcrumb-item active">{{ product.name }}</li>
+</ol></nav></div></div>
+
+<section class="py-5">
+<div class="container">
+  <div class="row g-4">
+    <!-- Images -->
+    <div class="col-lg-5">
+      <div style="background:#fff; border-radius:20px; overflow:hidden; box-shadow:var(--shadow); position:relative;">
+        {% if product.image %}<img src="{{ product.image.url }}" class="w-100" style="max-height:420px;object-fit:cover;" alt="{{ product.name }}">
+        {% else %}<img src="/static/images/default-product.jpg" class="w-100" style="max-height:420px;object-fit:cover;" alt="{{ product.name }}">{% endif %}
+        <div class="product-badges p-2">
+          {% if product.is_organic %}<span class="badge-organic">🌿 Organic</span>{% endif %}
+          {% if product.is_seasonal %}<span class="badge-seasonal">🌞 Seasonal</span>{% endif %}
+          {% if product.get_discount_percentage > 0 %}<span class="badge-discount">{{ product.get_discount_percentage }}% OFF</span>{% endif %}
+        </div>
+      </div>
+    </div>
+    <!-- Details -->
+    <div class="col-lg-7">
+      <span class="badge bg-success-subtle text-success mb-2">{{ product.category.name }}</span>
+      <h1 class="h2 fw-800 mb-2" style="font-family:var(--font-display);">{{ product.name }}</h1>
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="product-rating">
+          <div class="stars">{% for i in "12345" %}{% if forloop.counter <= product.rating %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star"></i>{% endif %}{% endfor %}</div>
+          <span class="ms-1 text-muted small">({{ product.total_reviews }} reviews)</span>
+        </div>
+        <span class="badge bg-{% if product.is_in_stock %}success{% else %}danger{% endif %}">{% if product.is_in_stock %}In Stock ({{ product.stock }}){% else %}Out of Stock{% endif %}</span>
+      </div>
+      <!-- Price -->
+      <div class="mb-4 p-3" style="background:#f8fdf9;border-radius:12px;">
+        <div class="d-flex align-items-baseline gap-2">
+          <span style="font-size:2.2rem;font-weight:800;color:var(--primary);">₹{{ product.get_display_price }}</span>
+          {% if product.discount_price %}<span class="text-muted text-decoration-line-through fs-5">₹{{ product.price }}</span>
+          <span class="badge bg-danger">{{ product.get_discount_percentage }}% OFF</span>{% endif %}
+        </div>
+        <small class="text-muted">per {{ product.quantity }} {{ product.get_unit_display }}</small>
+      </div>
+      <!-- Farmer Info -->
+      <div class="mb-4 p-3" style="background:#fff;border:1.5px solid var(--border);border-radius:12px;">
+        <div class="d-flex align-items-center gap-3">
+          <div style="width:48px;height:48px;background:var(--gradient-primary);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;font-weight:700;">{{ product.farmer.first_name.0|default:product.farmer.username.0|upper }}</div>
+          <div>
+            <div class="fw-700">{{ product.farmer.get_full_name|default:product.farmer.username }}</div>
+            <div class="text-muted small"><i class="bi bi-shop me-1"></i>{% if product.farmer.farmer_profile %}{{ product.farmer.farmer_profile.farm_name }} — {{ product.farmer.farmer_profile.farm_location }}{% else %}Verified Farmer{% endif %}</div>
+          </div>
+          <a href="{% url 'products:list' %}?farmer={{ product.farmer.id }}" class="btn btn-outline-success btn-sm ms-auto">View Farm</a>
+        </div>
+      </div>
+      <!-- Description -->
+      <div class="mb-4">
+        <h6 class="fw-700">About this Product</h6>
+        <p class="text-muted">{{ product.description }}</p>
+      </div>
+      <!-- Actions -->
+      {% if product.is_in_stock %}
+      <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+        <div class="d-flex align-items-center gap-2" style="background:#f8fdf9;border-radius:10px;padding:8px 12px;">
+          <button class="btn btn-sm btn-outline-secondary qty-minus" style="width:32px;">-</button>
+          <input type="number" class="qty-input" id="qty-main" value="1" min="1" max="{{ product.stock }}">
+          <button class="btn btn-sm btn-outline-secondary qty-plus" style="width:32px;">+</button>
+        </div>
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'products:add_to_cart' product.id %}" class="ajax-cart" id="detail-cart-form">
+          {% csrf_token %}<input type="hidden" name="quantity" id="detail-qty" value="1">
+          <button type="submit" class="btn-cart px-4 py-2"><i class="bi bi-cart-plus me-2"></i>Add to Cart</button>
+        </form>
+        <a href="{% url 'orders:checkout' %}" class="btn-buy px-4 py-2"><i class="bi bi-lightning-fill me-2"></i>Buy Now</a>
+        <button class="wishlist-btn wishlist-toggle {% if in_wishlist %}active{% endif %}" data-url="{% url 'products:toggle_wishlist' product.id %}" style="position:static;width:44px;height:44px;font-size:20px;">
+          <i class="bi bi-heart{% if in_wishlist %}-fill{% endif %}"></i>
+        </button>
+        {% else %}
+        <a href="{% url 'accounts:login' %}" class="btn-cart px-4"><i class="bi bi-box-arrow-in-right me-2"></i>Login to Buy</a>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i>This product is currently out of stock.</div>
+      {% endif %}
+      <!-- Meta -->
+      <div class="row g-2 text-center">
+        <div class="col-4"><div class="p-2" style="background:#f8fdf9;border-radius:10px;"><i class="bi bi-truck text-success d-block fs-5"></i><small class="text-muted">Free Delivery ≥₹500</small></div></div>
+        <div class="col-4"><div class="p-2" style="background:#f8fdf9;border-radius:10px;"><i class="bi bi-shield-check text-success d-block fs-5"></i><small class="text-muted">Quality Assured</small></div></div>
+        <div class="col-4"><div class="p-2" style="background:#f8fdf9;border-radius:10px;"><i class="bi bi-arrow-counterclockwise text-success d-block fs-5"></i><small class="text-muted">7-Day Returns</small></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reviews -->
+  <div class="row mt-5 g-4">
+    <div class="col-lg-8">
+      <h4 class="fw-700 mb-4"><i class="bi bi-chat-quote me-2"></i>Customer Reviews</h4>
+      {% for review in reviews %}
+      <div class="card mb-3 border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <div style="width:36px;height:36px;background:var(--gradient-primary);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;">{{ review.user.first_name.0|default:review.user.username.0|upper }}</div>
+            <div><div class="fw-600 small">{{ review.user.get_full_name|default:review.user.username }}</div>
+            <div class="stars small">{% for i in "12345" %}{% if forloop.counter <= review.rating %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star"></i>{% endif %}{% endfor %}</div></div>
+            <span class="text-muted small ms-auto">{{ review.created_at|date:"M d, Y" }}</span>
+          </div>
+          <p class="mb-0 text-muted small">{{ review.comment }}</p>
+        </div>
+      </div>
+      {% empty %}<p class="text-muted">No reviews yet. Be the first to review!</p>
+      {% endfor %}
+
+      {% if user.is_authenticated and not user.is_farmer %}
+      <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-white fw-700">Write a Review</div>
+        <div class="card-body">
+          <form method="post">{% csrf_token %}
+            <div class="mb-3"><label class="form-label fw-600">Rating</label>{{ review_form.rating }}</div>
+            <div class="mb-3"><label class="form-label fw-600">Your Review</label>{{ review_form.comment }}</div>
+            <button type="submit" class="btn-primary-custom"><i class="bi bi-send me-2"></i>Submit Review</button>
+          </form>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    <!-- Related -->
+    <div class="col-lg-4">
+      <h5 class="fw-700 mb-3">Related Products</h5>
+      {% for rp in related_products %}
+      <div class="d-flex gap-3 mb-3 p-2" style="background:#fff;border-radius:12px;box-shadow:var(--shadow);">
+        <img src="{% if rp.image %}{{ rp.image.url }}{% else %}/static/images/default-product.jpg{% endif %}" style="width:70px;height:70px;object-fit:cover;border-radius:8px;" alt="{{ rp.name }}">
+        <div class="flex-grow-1">
+          <a href="{% url 'products:detail' rp.slug %}" class="fw-600 text-dark text-decoration-none small d-block">{{ rp.name }}</a>
+          <div class="text-success fw-700">₹{{ rp.get_display_price }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+</section>
+
+<script>
+document.getElementById('qty-main') && document.getElementById('qty-main').addEventListener('input', function() {
+  const d = document.getElementById('detail-qty');
+  if (d) d.value = this.value;
+});
+</script>
+{% endblock %}

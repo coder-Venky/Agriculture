@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Customer Orders - Farmer Dashboard{% endblock %}
+{% block content %}
+<div class="py-4" style="background:#f8fdf9;min-height:80vh;">
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h4 class="fw-800 mb-0" style="font-family:var(--font-display);"><i class="bi bi-receipt me-2"></i>Customer Orders</h4>
+    <a href="{% url 'farmer:dashboard' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Dashboard</a>
+  </div>
+  <!-- Filter -->
+  <div class="d-flex gap-2 mb-4 flex-wrap">
+    <a href="{% url 'farmer:orders' %}" class="btn btn-sm {% if not status_filter %}btn-success{% else %}btn-outline-success{% endif %}">All</a>
+    <a href="?status=pending" class="btn btn-sm {% if status_filter == 'pending' %}btn-success{% else %}btn-outline-secondary{% endif %}">Pending</a>
+    <a href="?status=confirmed" class="btn btn-sm {% if status_filter == 'confirmed' %}btn-success{% else %}btn-outline-secondary{% endif %}">Confirmed</a>
+    <a href="?status=shipped" class="btn btn-sm {% if status_filter == 'shipped' %}btn-success{% else %}btn-outline-secondary{% endif %}">Shipped</a>
+    <a href="?status=delivered" class="btn btn-sm {% if status_filter == 'delivered' %}btn-success{% else %}btn-outline-secondary{% endif %}">Delivered</a>
+  </div>
+  <div class="form-card">
+    <div class="table-responsive">
+    <table class="table-modern w-100">
+      <thead><tr><th>Order #</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th>Update Status</th></tr></thead>
+      <tbody>
+      {% for order in orders %}
+      <tr>
+        <td class="fw-600">{{ order.order_number }}</td>
+        <td>
+          <div class="fw-600 small">{{ order.user.get_full_name|default:order.user.username }}</div>
+          <div class="text-muted" style="font-size:11px;">{{ order.delivery_city }}, {{ order.delivery_state }}</div>
+        </td>
+        <td class="small">{{ order.items.count }} items</td>
+        <td class="fw-700 text-success">₹{{ order.total }}</td>
+        <td><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+        <td class="text-muted small">{{ order.ordered_at|date:"M d, Y" }}</td>
+        <td>
+          <form method="post" action="{% url 'farmer:update_order' order.id %}">{% csrf_token %}
+            <div class="d-flex gap-1">
+              <select name="status" class="form-select form-select-sm" style="width:130px;">
+                <option value="confirmed" {% if order.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                <option value="processing" {% if order.status == 'processing' %}selected{% endif %}>Processing</option>
+                <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>Shipped</option>
+                <option value="out_for_delivery" {% if order.status == 'out_for_delivery' %}selected{% endif %}>Out for Delivery</option>
+                <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>Delivered</option>
+              </select>
+              <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check"></i></button>
+            </div>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="text-center py-5 text-muted"><i class="bi bi-inbox fs-1 d-block mb-3"></i>No orders yet</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

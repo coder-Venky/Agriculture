@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Address - AgriMart{% endblock %}
+{% block content %}
+<div class="py-4" style="background:#f8fdf9;min-height:80vh;">
+<div class="container">
+<div class="row justify-content-center">
+<div class="col-md-7">
+  <div class="d-flex align-items-center gap-2 mb-4">
+    <a href="{% url 'accounts:addresses' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+    <h4 class="fw-800 mb-0" style="font-family:var(--font-display);">{{ action }} Delivery Address</h4>
+  </div>
+  <div class="form-card">
+    <form method="post">{% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label fw-600">Full Name *</label>{{ form.name }}</div>
+        <div class="col-md-6"><label class="form-label fw-600">Phone Number *</label>{{ form.phone }}</div>
+        <div class="col-12"><label class="form-label fw-600">Address Line 1 *</label>{{ form.address_line1 }}</div>
+        <div class="col-12"><label class="form-label fw-600">Address Line 2</label>{{ form.address_line2 }}</div>
+        <div class="col-md-4"><label class="form-label fw-600">City *</label>{{ form.city }}</div>
+        <div class="col-md-4"><label class="form-label fw-600">State *</label>{{ form.state }}</div>
+        <div class="col-md-4"><label class="form-label fw-600">PIN Code *</label>{{ form.pincode }}</div>
+        <div class="col-md-6"><label class="form-label fw-600">Address Type</label>{{ form.address_type }}</div>
+        <div class="col-md-6 d-flex align-items-end">
+          <div class="form-check">{{ form.is_default }}<label class="form-check-label fw-600">Set as Default Address</label></div>
+        </div>
+        <div class="col-12 d-flex gap-2">
+          <button type="submit" class="btn-primary-custom"><i class="bi bi-save me-2"></i>Save Address</button>
+          <a href="{% url 'accounts:addresses' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+</div>
+</div>
+</div>
+{% endblock %}

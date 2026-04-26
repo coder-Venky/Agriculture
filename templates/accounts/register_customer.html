@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Register as Customer - AgriMart{% endblock %}
+{% block content %}
+<section class="py-5" style="background:linear-gradient(135deg,#f8fdf9 0%,#e8f5e9 100%);min-height:80vh;display:flex;align-items:center;">
+<div class="container">
+<div class="row justify-content-center">
+<div class="col-md-7">
+  <div class="form-card">
+    <div class="text-center mb-4">
+      <div style="width:64px;height:64px;background:var(--gradient-primary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;margin:0 auto 16px;">🛒</div>
+      <h3 class="fw-800" style="font-family:var(--font-display);">Create Account</h3>
+      <p class="text-muted small">Join AgriMart and shop fresh farm products</p>
+    </div>
+    <a href="/social-auth/login/google-oauth2/" class="btn btn-outline-dark w-100 d-flex align-items-center justify-content-center gap-2 mb-3 py-2">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" alt="Google">Sign up with Google
+    </a>
+    <div class="d-flex align-items-center gap-2 mb-3"><hr class="flex-grow-1"><span class="text-muted small">OR</span><hr class="flex-grow-1"></div>
+    <form method="post">{% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label fw-600">First Name</label>{{ form.first_name }}</div>
+        <div class="col-md-6"><label class="form-label fw-600">Last Name</label>{{ form.last_name }}</div>
+        <div class="col-md-6"><label class="form-label fw-600">Username</label>{{ form.username }}</div>
+        <div class="col-md-6"><label class="form-label fw-600">Phone Number</label>{{ form.phone }}</div>
+        <div class="col-12"><label class="form-label fw-600">Email Address</label>{{ form.email }}</div>
+        <div class="col-md-6"><label class="form-label fw-600">Password</label>{{ form.password1 }}</div>
+        <div class="col-md-6"><label class="form-label fw-600">Confirm Password</label>{{ form.password2 }}</div>
+        {% if form.errors %}<div class="col-12"><div class="alert alert-danger small">{% for field,errors in form.errors.items %}{% for e in errors %}<div>{{ e }}</div>{% endfor %}{% endfor %}</div></div>{% endif %}
+        <div class="col-12"><button type="submit" class="btn-primary-custom w-100 py-3"><i class="bi bi-person-plus me-2"></i>Create Account</button></div>
+      </div>
+    </form>
+    <p class="text-center mt-3 small">Already have an account? <a href="{% url 'accounts:login' %}" class="text-success fw-600">Login</a></p>
+    <p class="text-center small">Want to sell? <a href="{% url 'accounts:register_farmer' %}" class="text-warning fw-600">Register as Farmer</a></p>
+  </div>
+</div>
+</div>
+</div>
+</section>
+{% endblock %}

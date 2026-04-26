@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}My Addresses - AgriMart{% endblock %}
+{% block content %}
+<div class="py-4" style="background:#f8fdf9;min-height:80vh;">
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-800 mb-0" style="font-family:var(--font-display);"><i class="bi bi-geo-alt me-2"></i>My Addresses</h4>
+    <a href="{% url 'accounts:add_address' %}" class="btn-primary-custom"><i class="bi bi-plus-lg me-2"></i>Add New Address</a>
+  </div>
+  <div class="row g-3">
+    {% for address in addresses %}
+    <div class="col-md-6">
+      <div class="form-card {% if address.is_default %}border-success{% endif %}" style="{% if address.is_default %}border:2px solid var(--primary);{% endif %}">
+        {% if address.is_default %}<span class="badge bg-success mb-2"><i class="bi bi-check-circle me-1"></i>Default Address</span>{% endif %}
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="fw-700">{{ address.name }} <span class="badge bg-secondary">{{ address.get_address_type_display }}</span></div>
+            <div class="text-muted mt-1">{{ address.address_line1 }}{% if address.address_line2 %}, {{ address.address_line2 }}{% endif %}</div>
+            <div class="text-muted">{{ address.city }}, {{ address.state }} - {{ address.pincode }}</div>
+            <div class="text-muted small mt-1"><i class="bi bi-telephone me-1"></i>{{ address.phone }}</div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-3 flex-wrap">
+          <a href="{% url 'accounts:edit_address' address.id %}" class="btn btn-sm btn-outline-success"><i class="bi bi-pencil me-1"></i>Edit</a>
+          <a href="{% url 'accounts:delete_address' address.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this address?')"><i class="bi bi-trash3 me-1"></i>Delete</a>
+          {% if not address.is_default %}
+          <a href="{% url 'accounts:set_default_address' address.id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-star me-1"></i>Set Default</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+      <i class="bi bi-geo-alt" style="font-size:4rem;color:#ccc;"></i>
+      <h5 class="mt-3 text-muted">No addresses saved yet</h5>
+      <a href="{% url 'accounts:add_address' %}" class="btn-primary-custom mt-3"><i class="bi bi-plus me-2"></i>Add First Address</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+</div>
+{% endblock %}

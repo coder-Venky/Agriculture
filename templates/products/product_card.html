@@ -1,0 +1,55 @@
+<div class="product-card">
+  <div class="product-img-wrap">
+    <a href="{% url 'products:detail' product.slug %}">
+      {% if product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+      {% else %}
+      <img src="/static/images/default-product.jpg" alt="{{ product.name }}" loading="lazy">
+      {% endif %}
+    </a>
+    <div class="product-badges">
+      {% if product.is_organic %}<span class="badge-organic">🌿 Organic</span>{% endif %}
+      {% if product.is_seasonal %}<span class="badge-seasonal">🌞 Seasonal</span>{% endif %}
+      {% if product.get_discount_percentage > 0 %}<span class="badge-discount">{{ product.get_discount_percentage }}% OFF</span>{% endif %}
+      {% if not product.is_in_stock %}<span class="badge-out">Out of Stock</span>{% endif %}
+    </div>
+    {% if user.is_authenticated %}
+    <button class="wishlist-btn wishlist-toggle" data-url="{% url 'products:toggle_wishlist' product.id %}" title="Add to Wishlist">
+      <i class="bi bi-heart"></i>
+    </button>
+    {% endif %}
+  </div>
+  <div class="product-body">
+    <span class="product-category">{{ product.category.name }}</span>
+    <a href="{% url 'products:detail' product.slug %}" class="product-name">{{ product.name }}</a>
+    <div class="product-farmer"><i class="bi bi-shop me-1"></i>{{ product.farmer.get_full_name|default:product.farmer.username }}</div>
+    {% if product.rating > 0 %}
+    <div class="product-rating">
+      <div class="stars">{% for i in "12345" %}{% if forloop.counter <= product.rating %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star"></i>{% endif %}{% endfor %}</div>
+      <span class="rating-count">({{ product.total_reviews }})</span>
+    </div>
+    {% endif %}
+    <div class="product-price">
+      <span class="price-current">₹{{ product.get_display_price }}</span>
+      {% if product.discount_price %}<span class="price-original">₹{{ product.price }}</span>{% endif %}
+      <span class="price-unit">/ {{ product.quantity }} {{ product.get_unit_display }}</span>
+    </div>
+    <div class="product-actions">
+      {% if product.is_in_stock %}
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'products:add_to_cart' product.id %}" class="ajax-cart flex-grow-1">
+          {% csrf_token %}<input type="hidden" name="quantity" value="1">
+          <button type="submit" class="btn-cart w-100"><i class="bi bi-cart-plus"></i> Add to Cart</button>
+        </form>
+        <a href="{% url 'orders:checkout' %}" class="btn-buy" onclick="addAndBuy(event, '{% url 'products:add_to_cart' product.id %}', this)">
+          <i class="bi bi-lightning-fill"></i>
+        </a>
+        {% else %}
+        <a href="{% url 'accounts:login' %}" class="btn-cart flex-grow-1"><i class="bi bi-cart-plus"></i> Add to Cart</a>
+        {% endif %}
+      {% else %}
+      <button class="btn-out flex-grow-1" disabled><i class="bi bi-x-circle"></i> Out of Stock</button>
+      {% endif %}
+    </div>
+  </div>
+</div>

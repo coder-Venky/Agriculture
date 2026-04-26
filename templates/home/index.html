@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% block title %}AgriMart - Fresh Farm Products Marketplace | Buy Direct from Farmers{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-4 py-5">
+      <div class="col-lg-6 hero-content">
+        <div class="hero-badge"><i class="bi bi-patch-check-fill"></i> India's #1 Farm-to-Table Marketplace</div>
+        <h1 class="hero-title">Fresh from the <span>Farm</span> to Your Doorstep</h1>
+        <p class="hero-subtitle">Buy directly from verified farmers across India. Get the freshest vegetables, fruits, grains, dairy and more at the best prices.</p>
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="{% url 'products:list' %}" class="btn-primary-custom"><i class="bi bi-bag-heart me-2"></i>Shop Now</a>
+          <a href="{% url 'accounts:register_farmer' %}" class="btn-outline-farmer"><i class="bi bi-shop me-2"></i>Become a Seller</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><span class="hero-stat-num">5000+</span><span class="hero-stat-label">Farmers</span></div>
+          <div class="hero-stat"><span class="hero-stat-num">20K+</span><span class="hero-stat-label">Products</span></div>
+          <div class="hero-stat"><span class="hero-stat-num">1L+</span><span class="hero-stat-label">Happy Customers</span></div>
+          <div class="hero-stat"><span class="hero-stat-num">100%</span><span class="hero-stat-label">Organic</span></div>
+        </div>
+      </div>
+      <div class="col-lg-6 hero-image-wrap text-center">
+        <img src="/static/images/hero-farm.jpg" alt="Fresh Farm Products" class="img-fluid">
+        <div class="hero-float-card card-1">
+          <div class="d-flex align-items-center gap-2">
+            <div class="float-icon">🌿</div>
+            <div><div class="float-num">100%</div><div class="float-text">Organic Certified</div></div>
+          </div>
+        </div>
+        <div class="hero-float-card card-2">
+          <div class="d-flex align-items-center gap-2">
+            <div class="float-icon">🚚</div>
+            <div><div class="float-num">24hr</div><div class="float-text">Fast Delivery</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES STRIP -->
+<div class="feature-strip">
+  <div class="container">
+    <div class="row g-3">
+      <div class="col-6 col-md-3"><div class="feature-item"><div class="feature-icon"><i class="bi bi-truck"></i></div><div><div class="feature-title">Free Delivery</div><div class="feature-desc">On orders above ₹500</div></div></div></div>
+      <div class="col-6 col-md-3"><div class="feature-item"><div class="feature-icon"><i class="bi bi-shield-check"></i></div><div><div class="feature-title">100% Genuine</div><div class="feature-desc">Farm verified products</div></div></div></div>
+      <div class="col-6 col-md-3"><div class="feature-item"><div class="feature-icon"><i class="bi bi-arrow-counterclockwise"></i></div><div><div class="feature-title">Easy Returns</div><div class="feature-desc">7-day return policy</div></div></div></div>
+      <div class="col-6 col-md-3"><div class="feature-item"><div class="feature-icon"><i class="bi bi-headset"></i></div><div><div class="feature-title">24/7 Support</div><div class="feature-desc">Always here for you</div></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="py-5 bg-white">
+  <div class="container">
+    <div class="text-center mb-4">
+      <div class="section-badge"><i class="bi bi-grid-3x3-gap-fill"></i> Categories</div>
+      <h2 class="section-title">Shop by <span>Category</span></h2>
+      <p class="section-subtitle">Find fresh produce across all major agricultural categories</p>
+    </div>
+    <div class="row g-3">
+      {% for cat in categories %}
+      <div class="col-6 col-md-3 col-lg-2">
+        <a href="{% url 'products:list' %}?category={{ cat.slug }}" class="category-card">
+          <div class="category-icon">{% if cat.icon %}<i class="{{ cat.icon }}"></i>{% else %}<i class="bi bi-leaf"></i>{% endif %}</div>
+          <div class="category-name">{{ cat.name }}</div>
+          <div class="category-count">{{ cat.products.count }} items</div>
+        </a>
+      </div>
+      {% endfor %}
+      <div class="col-6 col-md-3 col-lg-2">
+        <a href="{% url 'products:list' %}" class="category-card" style="border: 2px dashed #ccc;">
+          <div class="category-icon" style="background: #f5f5f5;"><i class="bi bi-plus-lg"></i></div>
+          <div class="category-name">View All</div>
+          <div class="category-count">All categories</div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OFFER BANNER -->
+<section class="py-4">
+  <div class="container">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="offer-banner">
+          <div class="offer-badge">LIMITED OFFER</div>
+          <h4 class="fw-bold mb-2">Get 20% OFF on First Order!</h4>
+          <p class="mb-3" style="opacity:.8;">Use code <strong>FIRSTBUY</strong> at checkout</p>
+          <a href="{% url 'products:list' %}" class="btn btn-light btn-sm fw-600">Shop Now <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="offer-banner" style="background: linear-gradient(135deg, #ff6b35 0%, #f7c948 100%);">
+          <div class="offer-badge" style="background:#fff; color:#e65100;">SEASONAL</div>
+          <h4 class="fw-bold mb-2">Fresh Seasonal Products!</h4>
+          <p class="mb-3" style="opacity:.9;">Harvested fresh, delivered in 24 hours</p>
+          <a href="{% url 'products:list' %}?sort=rating" class="btn btn-dark btn-sm fw-600">Explore <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED PRODUCTS -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+      <div>
+        <div class="section-badge"><i class="bi bi-star-fill"></i> Featured</div>
+        <h2 class="section-title">Featured <span>Products</span></h2>
+      </div>
+      <a href="{% url 'products:list' %}" class="btn btn-outline-success btn-sm">View All <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-3">
+      {% for product in featured_products %}
+      <div class="col-6 col-md-4 col-lg-3">{% include 'products/product_card.html' with product=product %}</div>
+      {% empty %}
+      <div class="col-12 text-center py-4 text-muted"><i class="bi bi-inbox fs-1 d-block mb-3"></i>No featured products yet</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ORGANIC / SEASONAL -->
+{% if organic_products %}
+<section class="py-5 bg-white">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+      <div>
+        <div class="section-badge" style="background:#e8f5e9; color:#2d7a4f;"><i class="bi bi-flower1"></i> Organic</div>
+        <h2 class="section-title">100% <span>Organic</span> Products</h2>
+      </div>
+      <a href="{% url 'products:list' %}?organic=1" class="btn btn-outline-success btn-sm">View All <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-3">
+      {% for product in organic_products %}
+      <div class="col-6 col-md-3">{% include 'products/product_card.html' with product=product %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- LATEST PRODUCTS -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+      <div>
+        <div class="section-badge"><i class="bi bi-clock-history"></i> New Arrivals</div>
+        <h2 class="section-title">Latest <span>Products</span></h2>
+      </div>
+      <a href="{% url 'products:list' %}?sort=latest" class="btn btn-outline-success btn-sm">View All <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-3">
+      {% for product in latest_products %}
+      <div class="col-6 col-md-4 col-lg-3">{% include 'products/product_card.html' with product=product %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- WHY CHOOSE US -->
+<section class="py-5 bg-white">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-badge"><i class="bi bi-award-fill"></i> Why Choose Us</div>
+      <h2 class="section-title">Why AgriMart is <span>Different</span></h2>
+    </div>
+    <div class="row g-4">
+      {% for item in why_items %}{% endfor %}
+      <div class="col-md-4">
+        <div class="stat-card text-center p-4">
+          <div class="stat-icon green mx-auto mb-3"><i class="bi bi-people-fill"></i></div>
+          <h5 class="fw-bold">Direct from Farmers</h5>
+          <p class="text-muted small">No middlemen. Buy directly from verified farmers and get fresh produce at farm prices.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card text-center p-4">
+          <div class="stat-icon orange mx-auto mb-3"><i class="bi bi-currency-rupee"></i></div>
+          <h5 class="fw-bold">Best Prices in India</h5>
+          <p class="text-muted small">Get the best prices on all agricultural products with seasonal offers and discounts.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card text-center p-4">
+          <div class="stat-icon blue mx-auto mb-3"><i class="bi bi-patch-check-fill"></i></div>
+          <h5 class="fw-bold">Quality Guarantee</h5>
+          <p class="text-muted small">Every product is quality-checked and comes with a freshness guarantee or full refund.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

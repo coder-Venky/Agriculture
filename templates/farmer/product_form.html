@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Product - Farmer Dashboard{% endblock %}
+{% block content %}
+<div class="py-4" style="background:#f8fdf9;min-height:80vh;">
+<div class="container">
+  <div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex align-items-center gap-2 mb-4">
+      <a href="{% url 'farmer:products' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+      <h4 class="fw-800 mb-0" style="font-family:var(--font-display);">{{ action }} Product</h4>
+    </div>
+    <div class="form-card">
+      <form method="post" enctype="multipart/form-data">{% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-8"><label class="form-label fw-600">Product Name *</label>{{ form.name }}</div>
+          <div class="col-md-4"><label class="form-label fw-600">Category *</label>{{ form.category }}</div>
+          <div class="col-12"><label class="form-label fw-600">Description *</label>{{ form.description }}</div>
+          <div class="col-md-4"><label class="form-label fw-600">Price (₹) *</label>
+            <div class="input-group"><span class="input-group-text">₹</span>{{ form.price }}</div></div>
+          <div class="col-md-4"><label class="form-label fw-600">Discount Price (₹)</label>
+            <div class="input-group"><span class="input-group-text">₹</span>{{ form.discount_price }}</div></div>
+          <div class="col-md-4"><label class="form-label fw-600">Stock Available *</label>{{ form.stock }}</div>
+          <div class="col-md-4"><label class="form-label fw-600">Quantity per Unit *</label>{{ form.quantity }}</div>
+          <div class="col-md-4"><label class="form-label fw-600">Unit *</label>{{ form.unit }}</div>
+          <div class="col-md-4"><label class="form-label fw-600">Status *</label>{{ form.status }}</div>
+          <div class="col-12"><label class="form-label fw-600">Product Image</label>{{ form.image }}
+            {% if product and product.image %}<div class="mt-2"><img src="{{ product.image.url }}" height="80" style="border-radius:8px;" alt="Current"><small class="text-muted ms-2">Current image</small></div>{% endif %}</div>
+          <div class="col-md-4">
+            <div class="form-check mt-2">{{ form.is_organic }}<label class="form-check-label fw-600">🌿 Organic Product</label></div>
+          </div>
+          <div class="col-md-4">
+            <div class="form-check mt-2">{{ form.is_seasonal }}<label class="form-check-label fw-600">🌞 Seasonal Product</label></div>
+          </div>
+          <div class="col-md-4">
+            <div class="form-check mt-2">{{ form.is_featured }}<label class="form-check-label fw-600">⭐ Featured</label></div>
+          </div>
+          {% if form.errors %}<div class="col-12"><div class="alert alert-danger small">{% for f,errs in form.errors.items %}{% for e in errs %}<div>{{ e }}</div>{% endfor %}{% endfor %}</div></div>{% endif %}
+          <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn-primary-custom px-5"><i class="bi bi-save me-2"></i>{{ action }} Product</button>
+            <a href="{% url 'farmer:products' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  </div>
+</div>
+</div>
+{% endblock %}

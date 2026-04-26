@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard - AgriMart{% endblock %}
+{% block content %}
+<div class="py-4" style="background:#f8fdf9;min-height:80vh;">
+<div class="container">
+  <div class="row g-4">
+    <!-- Sidebar -->
+    <div class="col-lg-3">
+      <div class="dashboard-sidebar">
+        <div class="sidebar-user">
+          {% if user.profile_picture %}<img src="{{ user.profile_picture.url }}" class="sidebar-avatar" alt="Profile">
+          {% else %}<div class="sidebar-avatar-placeholder">{{ user.first_name.0|default:user.username.0|upper }}</div>{% endif %}
+          <div class="sidebar-name">{{ user.get_full_name|default:user.username }}</div>
+          <div class="sidebar-role"><span class="badge role-badge role-customer">Customer</span></div>
+          <div class="text-muted small mt-1">{{ user.email }}</div>
+        </div>
+        <ul class="sidebar-nav">
+          <li><a href="{% url 'customer:dashboard' %}" class="active"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+          <li><a href="{% url 'customer:cart' %}"><i class="bi bi-cart3"></i>My Cart <span class="badge bg-success ms-auto">{{ cart_count }}</span></a></li>
+          <li><a href="{% url 'customer:orders' %}"><i class="bi bi-bag-check"></i>My Orders <span class="badge bg-primary ms-auto">{{ total_orders }}</span></a></li>
+          <li><a href="{% url 'customer:wishlist' %}"><i class="bi bi-heart"></i>Wishlist <span class="badge bg-danger ms-auto">{{ wishlist_count }}</span></a></li>
+          <li><a href="{% url 'accounts:addresses' %}"><i class="bi bi-geo-alt"></i>Addresses</a></li>
+          <li><a href="{% url 'accounts:profile' %}"><i class="bi bi-person-circle"></i>Profile Settings</a></li>
+          <li><a href="{% url 'notifications:list' %}"><i class="bi bi-bell"></i>Notifications</a></li>
+          <li><hr></li>
+          <li><a href="{% url 'accounts:logout' %}" class="text-danger"><i class="bi bi-box-arrow-right"></i>Logout</a></li>
+        </ul>
+      </div>
+    </div>
+    <!-- Main Content -->
+    <div class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div><h4 class="fw-800 mb-0" style="font-family:var(--font-display);">My Dashboard</h4>
+        <small class="text-muted">Welcome back, {{ user.first_name|default:user.username }}! 👋</small></div>
+        <a href="{% url 'products:list' %}" class="btn-primary-custom"><i class="bi bi-bag-heart me-2"></i>Shop Now</a>
+      </div>
+      <!-- Stats -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-card text-center">
+            <div class="stat-icon orange mx-auto mb-2"><i class="bi bi-bag-check-fill"></i></div>
+            <div class="stat-num">{{ total_orders }}</div>
+            <div class="stat-label">Total Orders</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card text-center">
+            <div class="stat-icon green mx-auto mb-2"><i class="bi bi-cart3"></i></div>
+            <div class="stat-num">{{ cart_count }}</div>
+            <div class="stat-label">Cart Items</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card text-center">
+            <div class="stat-icon purple mx-auto mb-2"><i class="bi bi-heart-fill"></i></div>
+            <div class="stat-num">{{ wishlist_count }}</div>
+            <div class="stat-label">Wishlist</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card text-center">
+            <div class="stat-icon blue mx-auto mb-2"><i class="bi bi-star-fill"></i></div>
+            <div class="stat-num">{{ user.customer_profile.loyalty_points|default:0 }}</div>
+            <div class="stat-label">Loyalty Points</div>
+          </div>
+        </div>
+      </div>
+      <!-- Recent Orders -->
+      <div class="form-card mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-700 mb-0"><i class="bi bi-bag-check me-2"></i>Recent Orders</h6>
+          <a href="{% url 'customer:orders' %}" class="btn btn-outline-success btn-sm">View All</a>
+        </div>
+        {% if recent_orders %}
+        <div class="table-responsive">
+        <table class="table-modern w-100">
+          <thead><tr><th>Order #</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th></th></tr></thead>
+          <tbody>
+          {% for order in recent_orders %}
+          <tr>
+            <td class="fw-600">{{ order.order_number }}</td>
+            <td>{{ order.items.count }} items</td>
+            <td class="fw-700 text-success">₹{{ order.total }}</td>
+            <td><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+            <td class="text-muted small">{{ order.ordered_at|date:"M d, Y" }}</td>
+            <td><a href="{% url 'orders:order_detail' order.order_number %}" class="btn btn-sm btn-outline-success">View</a></td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4"><i class="bi bi-bag-x fs-1 text-muted d-block mb-2"></i><p class="text-muted">No orders yet. Start shopping!</p>
+        <a href="{% url 'products:list' %}" class="btn-primary-custom">Browse Products</a></div>
+        {% endif %}
+      </div>
+      <!-- Recommended Products -->
+      <div class="form-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-700 mb-0"><i class="bi bi-lightning-charge me-2"></i>Recommended for You</h6>
+          <a href="{% url 'products:list' %}" class="btn btn-outline-success btn-sm">See More</a>
+        </div>
+        <div class="row g-3">
+          {% for product in recommended %}
+          <div class="col-6 col-md-3">{% include 'products/product_card.html' with product=product %}</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

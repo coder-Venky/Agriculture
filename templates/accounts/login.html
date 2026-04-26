@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Login - AgriMart{% endblock %}
+{% block content %}
+<section class="py-5" style="background:linear-gradient(135deg,#f8fdf9 0%,#e8f5e9 100%);min-height:80vh;display:flex;align-items:center;">
+<div class="container">
+<div class="row justify-content-center">
+<div class="col-md-5">
+  <div class="form-card">
+    <div class="text-center mb-4">
+      <div style="width:64px;height:64px;background:var(--gradient-primary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;margin:0 auto 16px;">🌿</div>
+      <h3 class="fw-800" style="font-family:var(--font-display);">Welcome Back!</h3>
+      <p class="text-muted small">Login to your AgriMart account</p>
+    </div>
+    <!-- Google OAuth -->
+    <a href="/social-auth/login/google-oauth2/" class="btn btn-outline-dark w-100 d-flex align-items-center justify-content-center gap-2 mb-3 py-2">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" alt="Google">
+      Continue with Google
+    </a>
+    <div class="d-flex align-items-center gap-2 mb-3"><hr class="flex-grow-1"><span class="text-muted small">OR</span><hr class="flex-grow-1"></div>
+    <form method="post">{% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label fw-600">Username</label>
+        <div class="input-group"><span class="input-group-text"><i class="bi bi-person"></i></span>{{ form.username }}</div>
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-600">Password</label>
+        <div class="input-group"><span class="input-group-text"><i class="bi bi-lock"></i></span>{{ form.password }}</div>
+      </div>
+      <button type="submit" class="btn-primary-custom w-100 py-3"><i class="bi bi-box-arrow-in-right me-2"></i>Login</button>
+    </form>
+    <div class="text-center mt-3">
+      <p class="mb-2 small">Don't have an account? <a href="{% url 'accounts:register' %}" class="text-success fw-600">Register as Customer</a></p>
+      <p class="small">Are you a farmer? <a href="{% url 'accounts:register_farmer' %}" class="text-warning fw-600">Register as Farmer</a></p>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+</section>
+{% endblock %}

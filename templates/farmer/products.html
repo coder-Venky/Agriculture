@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}My Products - Farmer Dashboard{% endblock %}
+{% block content %}
+<div class="py-4" style="background:#f8fdf9;min-height:80vh;">
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h4 class="fw-800 mb-0" style="font-family:var(--font-display);"><i class="bi bi-box-seam me-2"></i>My Products</h4>
+    <a href="{% url 'farmer:add_product' %}" class="btn-primary-custom"><i class="bi bi-plus-lg me-2"></i>Add Product</a>
+  </div>
+  <!-- Filters -->
+  <div class="form-card mb-4">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-5"><input type="text" name="q" class="form-control" placeholder="Search products..." value="{{ search }}"></div>
+      <div class="col-md-4">
+        <select name="status" class="form-select">
+          <option value="">All Status</option>
+          <option value="available" {% if status_filter == 'available' %}selected{% endif %}>Available</option>
+          <option value="out_of_stock" {% if status_filter == 'out_of_stock' %}selected{% endif %}>Out of Stock</option>
+          <option value="seasonal" {% if status_filter == 'seasonal' %}selected{% endif %}>Seasonal</option>
+        </select>
+      </div>
+      <div class="col-md-3"><button type="submit" class="btn btn-success w-100"><i class="bi bi-search me-1"></i>Search</button></div>
+    </form>
+  </div>
+  <div class="form-card">
+    <div class="table-responsive">
+    <table class="table-modern w-100">
+      <thead><tr><th>Image</th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for product in products %}
+      <tr>
+        <td><img src="{% if product.image %}{{ product.image.url }}{% else %}/static/images/default-product.jpg{% endif %}" style="width:52px;height:52px;object-fit:cover;border-radius:8px;" alt="{{ product.name }}"></td>
+        <td>
+          <div class="fw-700">{{ product.name }}</div>
+          <div class="text-muted small">{{ product.quantity }} {{ product.get_unit_display }}</div>
+          <div>{% if product.is_organic %}<span class="badge-organic small">Organic</span>{% endif %} {% if product.is_featured %}<span class="badge bg-warning text-dark small">Featured</span>{% endif %}</div>
+        </td>
+        <td class="small">{{ product.category.name }}</td>
+        <td>
+          <div class="fw-700 text-success">₹{{ product.get_display_price }}</div>
+          {% if product.discount_price %}<div class="text-muted small text-decoration-line-through">₹{{ product.price }}</div>{% endif %}
+        </td>
+        <td>
+          <span class="fw-600 {% if product.stock <= 10 %}text-danger{% elif product.stock <= 50 %}text-warning{% else %}text-success{% endif %}">{{ product.stock }}</span>
+          {% if product.stock <= 10 and product.stock > 0 %}<span class="text-danger small d-block">Low!</span>{% endif %}
+        </td>
+        <td><span class="status-badge status-{% if product.status == 'available' %}delivered{% elif product.status == 'out_of_stock' %}cancelled{% else %}pending{% endif %}">{{ product.get_status_display }}</span></td>
+        <td>
+          <div class="d-flex gap-1 flex-wrap">
+            <a href="{% url 'products:detail' product.slug %}" class="btn btn-sm btn-outline-primary" title="View"><i class="bi bi-eye"></i></a>
+            <a href="{% url 'farmer:edit_product' product.id %}" class="btn btn-sm btn-outline-success" title="Edit"><i class="bi bi-pencil"></i></a>
+            <a href="{% url 'farmer:delete_product' product.id %}" class="btn btn-sm btn-outline-danger" title="Delete" onclick="return confirm('Delete this product?')"><i class="bi bi-trash3"></i></a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="text-center py-5">
+        <i class="bi bi-inbox fs-1 text-muted d-block mb-3"></i>
+        <p class="text-muted">No products yet. <a href="{% url 'farmer:add_product' %}">Add your first product!</a></p>
+      </td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}
